@@ -117,3 +117,23 @@ def test_configuration(*, pytester: pytest.Pytester, workers: str) -> None:
         ]
     )
     assert "optional/test_optional.py::test_case" not in result.stdout.str()
+
+
+def test_worker_leaves_exit_status_to_controller(
+    *, pytester: pytest.Pytester
+) -> None:
+    """Exercise the worker configuration hook in the current process."""
+    _ = pytester.makeconftest(
+        """import pytest
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config):
+    config.workerinput = {}
+"""
+    )
+    _ = pytester.makepyfile(
+        test_unit='import pytest\ndef test_skip(): pytest.skip("optional")',
+    )
+    result = pytester.runpytest("-p", "no:xdist")
+    assert result.ret == pytest.ExitCode.OK
+    result.assert_outcomes(skipped=1)
