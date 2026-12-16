@@ -123,6 +123,8 @@ lint.preview = true
 [tool.pylint]
 main.py-version = "3.13"
 messages_control.disable = [ "duplicate-code" ]
+# A protocol can describe a single attribute.
+design.exclude-too-few-public-methods = [ "^typing[.]Protocol$" ]
 
 [tool.pydoclint]
 allow-init-docstring = true
@@ -142,7 +144,8 @@ omit-covered-files = true
 
 [tool.vulture]
 exclude = [ ".venv", "build" ]
-ignore_names = [ "pytest_*", "test_*" ]
+# Runtime protocols inspect wasxfail and workerinput implicitly.
+ignore_names = [ "pytest_*", "test_*", "wasxfail", "workerinput" ]
 
 [tool.pyproject-fmt]
 indent = 4
