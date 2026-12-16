@@ -50,7 +50,7 @@ def pytest_configure(config: pytest.Config, /) -> None:
     for path in map(str, paths):
         relative = Path(path)
         if (
-            path == ""
+            not bool(path)
             or bool(relative.anchor)
             or ".." in relative.parts
             or not (config.rootpath / relative).exists()

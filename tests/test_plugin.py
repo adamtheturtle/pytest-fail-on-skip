@@ -84,7 +84,7 @@ def test_collection_error(*, pytester: pytest.Pytester) -> None:
 def test_module_skip(*, pytester: pytest.Pytester, workers: str) -> None:
     """A collection skip alone can fail an otherwise successful run."""
     _ = pytester.makepyfile(
-        test_pass="def test_ok(): pass",
+        test_success="def test_ok(): pass",
         test_skip='import pytest\npytest.skip("x", allow_module_level=True)',
     )
     result = pytester.runpytest("-n", workers, "--fail-on-skip=.")
