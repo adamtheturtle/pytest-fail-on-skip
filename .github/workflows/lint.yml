@@ -1,0 +1,77 @@
+---
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: 0 1 * * *
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Cancel superseded PR and main-push runs to reduce runner contention.
+# Main-push cancellation trades intermediate failure evidence for validating
+# the latest main. Scheduled/manual runs stay unique.
+concurrency:
+  group: >-
+    lint-${{ github.event_name == 'push' && github.ref == 'refs/heads/main'
+    && 'push-main' || format('pr-{0}', github.event.pull_request.number || github.run_id)
+    }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    strategy:
+      # Keep independent validation running when another check fails.
+      # The completion job still requires every matrix cell to pass.
+      fail-fast: false
+      matrix:
+        python-version: ['3.13', '3.14']
+        # Type checkers inspect version-specific Python branches. Generic
+        # formatting, lint and documentation checks run once, while ci.yml
+        # retains the full Python and operating-system runtime matrix.
+        group: [typecheck]
+        include:
+          - python-version: '3.14'
+            group: fast
+          - python-version: '3.14'
+            group: pylint
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        timeout-minutes: 10
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: '**/pyproject.toml'
+
+      - name: Lint
+        uses: j178/prek-action@v3.1.2
+        with:
+          # Matches the ``prek`` pin in ``pyproject.toml``; keep them in
+          # sync. prek reimplements the ``pre-commit-hooks`` checks
+          # natively, so a version difference changes their verdicts and
+          # not merely their scheduling.
+          prek-version: 0.6.1
+          extra-args: >-
+            --all-files --group ${{ matrix.group }} --verbose
+        env:
+          UV_PYTHON: ${{ matrix.python-version }}
+
+  completion-lint:
+    needs: [pre-commit]
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check all jobs succeeded
+        run: test "${{ needs.pre-commit.result }}" = success

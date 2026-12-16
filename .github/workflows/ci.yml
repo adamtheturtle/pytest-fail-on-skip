@@ -1,0 +1,62 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: 0 1 * * *
+
+permissions:
+  contents: read
+
+# Cancel superseded PR and main-push runs to reduce runner contention.
+# Main-push cancellation trades intermediate test results and failure
+# evidence for validating the latest main. Scheduled/manual runs stay unique.
+concurrency:
+  group: >-
+    ci-${{ github.event_name == 'push' && github.ref == 'refs/heads/main'
+    && 'push-main' || format('pr-{0}', github.event.pull_request.number || github.run_id)
+    }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        python-version: ['3.13', '3.14', '3.15']
+        platform: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: '**/pyproject.toml'
+
+      - name: Build and test the installed wheel
+        env:
+          UV_PYTHON: ${{ matrix.python-version }}
+        run: |
+          uv build
+          uv sync --only-group test
+          uv pip install --no-deps --find-links dist pytest-fail-on-skip --no-index --only-binary :all:
+          uv run --no-sync coverage run -m pytest -n 0
+          uv run --no-sync coverage report
+
+  completion-ci:
+    needs: [build]
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Check all jobs succeeded
+        run: test "${{ needs.build.result }}" = success
