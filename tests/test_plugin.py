@@ -124,7 +124,7 @@ def test_worker_leaves_exit_status_to_controller(
 ) -> None:
     """Exercise the worker configuration hook in the current process."""
     _ = pytester.makeconftest(
-        """import pytest
+        source="""import pytest
 
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
