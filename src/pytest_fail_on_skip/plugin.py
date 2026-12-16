@@ -47,6 +47,9 @@ def pytest_configure(config: pytest.Config, /) -> None:
     configured: object = config.getini(name="fail_on_skip")
     options: object = config.getoption(name="fail_on_skip")
     if (
+        # xdist's is_xdist_worker checks this attribute but requires a
+        # request or session. This hook receives only Config.
+        # https://github.com/pytest-dev/pytest-xdist/blob/eae98fc024afc71960898c68f69fd5f39d6662e1/src/xdist/plugin.py#L459-L466
         hasattr(config, "workerinput")
         or not _is_list(configured)
         or not _is_list(options)
@@ -82,6 +85,8 @@ class _SkipCheck:
         self, *, report: pytest.TestReport | pytest.CollectReport
     ) -> None:
         """Match the path before the test name and parameter IDs."""
+        # pytest recommends hasattr because ordinary skips lack wasxfail.
+        # https://github.com/pytest-dev/pytest/blob/ae1d0ff57b8bd4252da9ade7353523ac0ac73281/src/_pytest/reports.py#L333-L335
         if report.skipped and not hasattr(report, "wasxfail"):
             path = PurePosixPath(report.nodeid.partition("::")[0])
             if path in self.roots or not self.roots.isdisjoint(path.parents):
