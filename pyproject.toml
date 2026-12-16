@@ -224,3 +224,6 @@ per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
 select = [ "ALL" ]
+
+[tool.doc8]
+max_line_length = 2000
