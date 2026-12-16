@@ -1,0 +1,474 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+fail_fast = true
+default_install_hook_types = [
+  "pre-commit",
+  "pre-push"
+  ]
+
+[[repos]]
+repo = "meta"
+hooks = [
+  {
+    id = "check-useless-excludes",
+    priority = 10,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v6.0.0"
+hooks = [
+  {
+    id = "check-added-large-files",
+    priority = 30,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-case-conflict",
+    priority = 40,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-executables-have-shebangs",
+    priority = 60,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-merge-conflict",
+    priority = 20,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-shebang-scripts-are-executable",
+    priority = 70,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-symlinks",
+    priority = 50,
+    stages = ["pre-commit"],
+    groups = ["fast"]
+  },
+  {
+    id = "check-json",
+    priority = 90,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-toml",
+    priority = 91,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-vcs-permalinks",
+    priority = 80,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "check-yaml",
+    priority = 92,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "end-of-file-fixer",
+    priority = 100,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "trailing-whitespace",
+    priority = 120,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  }
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pygrep-hooks"
+rev = "v1.10.0"
+hooks = [
+  {
+    id = "rst-directive-colons",
+    priority = 410,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "rst-inline-touching-normal",
+    priority = 420,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "text-unicode-replacement-char",
+    priority = 430,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "rst-backticks",
+    priority = 440,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  }
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "actionlint",
+    name = "actionlint",
+    entry = "uv run --group=dev actionlint",
+    language = "python",
+    pass_filenames = false,
+    types_or = ["yaml"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 500,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "pydocstringformatter",
+    name = "pydocstringformatter",
+    entry = "uv run --group=dev pydocstringformatter",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 150,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "mypy",
+    name = "mypy",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 520,
+    entry = "uv run --group=dev -m mypy",
+    language = "python",
+    types_or = [
+      "python",
+      "toml"
+    ],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "check-manifest",
+    name = "check-manifest",
+    stages = ["pre-push"],
+    groups = ["fast"],
+    priority = 520,
+    entry = "uv run --group=dev -m check_manifest",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "pyright",
+    name = "pyright",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 520,
+    entry = "uv run --group=dev -m pyright .",
+    language = "python",
+    types_or = [
+      "python",
+      "toml"
+    ],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "pyright-verifytypes",
+    name = "pyright-verifytypes",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 530,
+    entry = "uv run --group=dev -m pyright --ignoreexternal --verifytypes pytest_fail_on_skip",
+    language = "python",
+    pass_filenames = false,
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "ty",
+    name = "ty",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 520,
+    entry = "uv run --group=dev ty check",
+    language = "python",
+    types_or = [
+      "python",
+      "toml"
+    ],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "pyrefly",
+    name = "pyrefly",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 520,
+    entry = "uv run --group=dev pyrefly check",
+    language = "python",
+    types_or = [
+      "python",
+      "toml"
+    ],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "pyrefly-coverage",
+    name = "pyrefly coverage",
+    stages = ["pre-push"],
+    groups = ["typecheck"],
+    priority = 520,
+    entry = "uv run --group=dev pyrefly coverage check --strict --fail-under 100",
+    language = "python",
+    types_or = [
+      "python",
+      "toml"
+    ],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "vulture",
+    name = "vulture",
+    entry = "uv run --group=dev -m vulture .",
+    language = "python",
+    types_or = ["python"],
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 510,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "pyroma",
+    name = "pyroma",
+    entry = "uv run --group=dev -m pyroma --min 10 .",
+    language = "python",
+    pass_filenames = false,
+    types_or = ["toml"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 510,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "deptry",
+    name = "deptry",
+    entry = "uv run --group=dev -m deptry src/",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 510,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "pylint",
+    name = "pylint",
+    entry = "uv run --group=dev -m pylint src/ tests/",
+    language = "python",
+    stages = ["manual"],
+    groups = ["pylint"],
+    priority = 600,
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"]
+  },
+  {
+    id = "ruff-check-fix",
+    name = "Ruff check fix",
+    entry = "uv run --group=dev -m ruff check --fix",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 160,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "ruff-format-fix",
+    name = "Ruff format",
+    entry = "uv run --group=dev -m ruff format",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 180,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "strict-kwargs-fix",
+    name = "strict-kwargs",
+    entry = "uv run --group=dev strict-kwargs check --fix",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"],
+    require_serial = true
+  },
+  {
+    id = "no-defaults",
+    name = "no-defaults",
+    entry = "uv run --group=dev no-defaults",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"],
+    require_serial = true
+  },
+  {
+    id = "vale-sync",
+    name = "vale sync",
+    entry = "uv run --group=dev vale sync",
+    language = "python",
+    pass_filenames = false,
+    files = { glob = ["**/*.{rst,md}", ".vale.ini"] },
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "snapper",
+    name = "snapper",
+    entry = "uv run --group=dev snapper --native --max-width 0 --in-place",
+    language = "python",
+    types_or = [
+      "rst",
+      "markdown"
+    ],
+    require_serial = true,
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    groups = ["lint-pre-commit"]
+  },
+  {
+    id = "vale",
+    name = "vale",
+    entry = "uv run --group=dev vale",
+    language = "python",
+    types_or = [
+      "rst",
+      "markdown"
+    ],
+    require_serial = true,
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "doc8",
+    name = "doc8",
+    entry = "uv run --group=dev -m doc8",
+    language = "python",
+    types_or = ["rst"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 500,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "interrogate",
+    name = "interrogate",
+    entry = "uv run --group=dev -m interrogate",
+    language = "python",
+    types_or = ["python"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 510,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "pyproject-fmt-fix",
+    name = "pyproject-fmt",
+    entry = "uv run --group=dev pyproject-fmt",
+    language = "python",
+    types_or = ["toml"],
+    files = { glob = "**/pyproject.toml" },
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 200,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "yamlfix",
+    name = "yamlfix",
+    entry = "uv run --group=dev yamlfix",
+    language = "python",
+    types_or = ["yaml"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 210,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "zizmor",
+    name = "zizmor",
+    entry = "uv run --group=dev zizmor --strict-collection .github",
+    language = "python",
+    pass_filenames = false,
+    types_or = ["yaml"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 500,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "sphinx-lint",
+    name = "sphinx-lint",
+    entry = "uv run --group=dev sphinx-lint --enable=all --disable=line-too-long",
+    language = "python",
+    types_or = ["rst"],
+    additional_dependencies = ["uv==0.13.0"],
+    priority = 500,
+    stages = ["pre-commit"],
+    groups = ["fast", "lint-pre-commit"]
+  },
+  {
+    id = "no-tuple-returns",
+    name = "no-tuple-returns",
+    entry = "uv run --group=dev no-tuple-returns",
+    language = "python",
+    additional_dependencies = ["uv==0.13.0"],
+    files = { glob = ["src/**", "tests/**"] },
+    types_or = ["python", "pyi"],
+    stages = ["pre-commit"],
+    groups = ["fast"],
+    require_serial = true,
+  },
+  {
+    id = "pydoclint",
+    name = "Check Python docstrings",
+    entry = "uv run --group=dev pydoclint src tests",
+    language = "python",
+    pass_filenames = false,
+    additional_dependencies = ["uv==0.13.0"],
+    stages = ["pre-commit"],
+    files = { glob = ["src/**", "tests/**"] },
+    groups = ["fast"],
+  }
+]

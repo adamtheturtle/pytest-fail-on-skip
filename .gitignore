@@ -1,0 +1,50 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Unit test / coverage
+.coverage
+.coverage.*
+.pytest_cache/
+.hypothesis/
+*.obtained.*
+*.profraw
+
+# Sphinx
+docs/build/
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# uv
+uv.lock
+
+
+# Editor
+.mypy_cache/
+.clj-kondo/.cache
+
+# macOS
+.DS_Store
+
+# Claude Code
+.claude/
+
+# Node
+node_modules/
+
+# Vale styles downloaded by ``vale sync``
+styles/

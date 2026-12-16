@@ -1,0 +1,226 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = [
+    "setuptools",
+    "setuptools-scm>=8.1.0",
+]
+
+[project]
+name = "pytest-fail-on-skip"
+description = "Fail pytest on unexpected skips in selected paths."
+readme = { file = "README.rst", content-type = "text/x-rst" }
+keywords = [ "pytest", "skip", "testing" ]
+license = "MIT"
+authors = [
+    { name = "Adam Dangoor", email = "adamdangoor@gmail.com" },
+]
+requires-python = ">=3.13"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pytest",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dynamic = [
+    "version",
+]
+dependencies = [ "pytest>=9" ]
+urls.Source = "https://github.com/adamtheturtle/pytest-fail-on-skip"
+entry-points.pytest11.pytest_fail_on_skip = "pytest_fail_on_skip.plugin"
+
+[dependency-groups]
+dev = [
+    { include-group = "test" },
+    "actionlint-py==1.7.12.25",
+    "check-manifest==0.51",
+    "deptry==0.25.1",
+    "doc8==2.0.0",
+    "interrogate==1.7.0",
+    "mypy==2.4.1",
+    "mypy-pytest-parametrize==2026.12.12",
+    "mypy-strict-kwargs==2026.10.19",
+    "no-defaults==2026.12.12",
+    "no-tuple-returns==2026.12.7",
+    "prek==0.6.1",
+    "pydoclint==0.12.0",
+    "pydocstringformatter==1.0.0",
+    "pylint[spelling]==4.2.0",
+    "pylint-per-file-ignores==4.0.0",
+    "pyproject-fmt==2.31.4",
+    "pyrefly==1.5.3",
+    "pyright==1.1.414",
+    "pyroma==5.0.1",
+    "ruff==0.17.7",
+    "shellcheck-py==0.11.0.1",
+    "snapper-fmt==0.11.10",
+    "sphinx-lint==1.1.0",
+    "strict-kwargs==2026.12.12",
+    "ty==1.4.0",
+    "vale==3.29.0.0",
+    "vulture==2.16",
+    "yamlfix==1.19.1",
+    "zizmor==1.33.1",
+]
+test = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.9.0",
+]
+release = [
+    "check-wheel-contents==0.6.3",
+    "towncrier==26.9.0",
+]
+
+[tool.setuptools_scm]
+version_scheme = "post-release"
+
+[tool.uv]
+required-version = "==0.13.0"
+
+[tool.ruff]
+line-length = 79
+lint.select = [ "ALL" ]
+lint.extend-select = [ "ANN", "PGH003", "PYI" ]
+lint.ignore = [
+    # Ruff warns that this conflicts with the formatter.
+    "COM812",
+    # Copyright headers are not required.
+    "CPY001",
+    # Allow our chosen docstring line-style - pydocstringformatter handles formatting
+    # but doesn't enforce D205 (blank line after summary) or D212 (summary on first line).
+    "D205",
+    "D212",
+    # Ruff warns that this conflicts with the formatter.
+    "ISC001",
+    # literalize has 8 keyword-only arguments, which is justified by the
+    # public API design.
+    "PLR0913",
+]
+lint.per-file-ignores."tests/**/test_*.py" = [
+    # Allow 'assert' as we use it for tests.
+    "S101",
+]
+# Do not automatically remove commented out code.
+# We comment out code during development, and with VSCode auto-save, this code
+# is sometimes annoyingly removed.
+lint.unfixable = [ "ERA001" ]
+# ``NOD`` codes come from ``no-defaults``, so ``RUF100`` is told about
+# them rather than treating their ``noqa`` directives as unknown.
+lint.external = [ "NOD" ]
+lint.flake8-tidy-imports.banned-api."operator.attrgetter".msg = """\
+    operator.attrgetter is banned: use an explicitly typed callable instead.\
+    """
+lint.flake8-tidy-imports.banned-api."typing.cast".msg = """\
+    typing.cast is banned: use explicit type narrowing or a typed variable instead.\
+    """
+lint.flake8-type-checking.runtime-evaluated-base-classes = [ "pydantic.BaseModel" ]
+lint.flake8-type-checking.runtime-evaluated-decorators = [ "beartype.beartype" ]
+lint.pydocstyle.convention = "google"
+lint.preview = true
+
+[tool.pylint]
+main.py-version = "3.13"
+messages_control.disable = [ "duplicate-code" ]
+
+[tool.pydoclint]
+allow-init-docstring = true
+arg-type-hints-in-docstring = false
+check-class-attributes = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+skip-checking-raises = true
+style = "google"
+
+[tool.interrogate]
+fail-under = 100
+verbose = 2
+omit-covered-files = true
+
+[tool.vulture]
+exclude = [ ".venv", "build" ]
+ignore_names = [ "pytest_*", "test_*" ]
+
+[tool.pyproject-fmt]
+indent = 4
+keep_full_version = true
+max_supported_python = "3.15"
+
+[tool.mypy]
+files = [ "." ]
+exclude_gitignore = true
+follow_untyped_imports = true
+strict = true
+plugins = [ "mypy_pytest_parametrize", "mypy_strict_kwargs" ]
+show_traceback = true
+num_workers = "auto"
+
+[tool.pyrefly]
+search_path = [ ".", "src" ]
+# Without this, pyrefly's built-in default `project-excludes` (e.g.
+# `**/__pycache__`, `**/venv/**/*`, the project's `site-packages`) are
+# appended to ours and combine with the `.gitignore`-based ignore files to
+# match our entire include pattern (`**/*.py*`), causing pyrefly to report
+# "no files matched" and fail the pre-push hook.
+disable-project-excludes-heuristics = true
+enabled-ignores = [ "pyrefly" ]
+preset = "all"
+
+[tool.pyright]
+typeCheckingMode = "strict"
+exclude = [
+    "**/.claude",
+    "**/.venv",
+    "**/venv",
+]
+enableTypeIgnoreComments = false
+reportUnnecessaryTypeIgnoreComment = true
+
+[tool.ty]
+rules.all = "error"
+terminal.error-on-warning = true
+analysis.respect-type-ignore-comments = false
+analysis.strict-equality-semantics = true
+analysis.strict-generic-narrowing = true
+
+[tool.pytest]
+addopts = [ "-n", "auto" ]
+xfail_strict = true
+
+[tool.coverage]
+run.source = [ "pytest_fail_on_skip", "tests" ]
+run.branch = true
+report.fail_under = 100
+report.show_missing = true
+
+[tool.towncrier]
+# Write the same native Markdown file used by documentation and GitHub releases.
+directory = "newsfragments"
+filename = "docs/source/changelog/{version}.md"
+template = ".github/towncrier.md.jinja"
+title_format = ""
+issue_format = "[#{issue}](https://github.com/adamtheturtle/pytest-fail-on-skip/issues/{issue})"
+single_file = false
+# Reject invalid fragment names instead of silently losing release entries.
+ignore = [ ".gitkeep" ]
+type = [ { directory = "change", name = "Changes", showcontent = true } ]
+
+[tool.pydocstringformatter]
+write = true
+split-summary-body = false
+max-line-length = 75
+linewrap-full-docstring = true
+
+[tool.yamlfix]
+section_whitelines = 1
+whitelines = 1
+
+[tool.no_defaults]
+private_only = true
+per_file_enforcement."tests/**" = "all"
+
+[tool.strict_kwargs]
+select = [ "ALL" ]
