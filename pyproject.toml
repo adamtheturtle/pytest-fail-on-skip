@@ -188,6 +188,7 @@ analysis.strict-generic-narrowing = true
 
 [tool.pytest]
 addopts = [ "-n", "auto" ]
+fail_on_skip = [ "." ]
 xfail_strict = true
 
 [tool.coverage]
