@@ -5,14 +5,16 @@ on: workflow_dispatch
 
 jobs:
   build:
-    name: Publish a release
+    if: github.ref == 'refs/heads/main'
+    name: Prepare a release
+    outputs:
+      tag: ${{ steps.tag_version.outputs.new_tag }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     environment: release
 
     permissions:
-      id-token: write
       contents: write
 
     steps:
@@ -68,13 +70,26 @@ jobs:
           name: Release ${{ steps.tag_version.outputs.new_tag }}
           bodyFile: release-notes.md
 
-      - name: Build a binary wheel and a source tarball
-        env:
-          NEW_TAG: ${{ steps.tag_version.outputs.new_tag }}
+  publish:
+    needs: build
+    if: >-
+      always() && !cancelled() &&
+      (needs.build.result == 'success' || github.ref_type == 'tag')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Build and validate the tagged distributions
         run: |
-          git fetch --tags
-          git checkout "$NEW_TAG"
-          uv build --sdist --wheel --out-dir dist/
+          uv build
           uv run --group=release check-wheel-contents dist/*.whl
 
       - name: Publish distribution 📦 to PyPI
