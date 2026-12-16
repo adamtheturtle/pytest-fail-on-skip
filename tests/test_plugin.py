@@ -90,3 +90,35 @@ def test_module_skip(*, pytester: pytest.Pytester, workers: str) -> None:
     result = pytester.runpytest("-n", workers, "--fail-on-skip=.")
     assert result.ret == pytest.ExitCode.TESTS_FAILED
     result.stdout.fnmatch_lines(lines2=["*Unexpected skips*", "test_skip.py"])
+
+
+@pytest.mark.parametrize(argnames="workers", argvalues=["0", "2"])
+def test_configuration(*, pytester: pytest.Pytester, workers: str) -> None:
+    """Combine root-relative TOML paths with additional CLI paths."""
+    _ = (pytester.path / "pyproject.toml").write_text(
+        data='[tool.pytest]\nfail_on_skip = ["test_one.py", "test_two.py"]\n',
+        encoding="utf-8",
+    )
+    skip = 'import pytest\ndef test_case(): pytest.skip("optional")'
+    _ = pytester.makepyfile(test_one=skip, test_two=skip, test_three=skip)
+    result = pytester.runpytest("-q", "-n", workers)
+    assert result.ret == pytest.ExitCode.TESTS_FAILED
+    result.stdout.fnmatch_lines(
+        lines2=[
+            "*Unexpected skips*",
+            "test_one.py::test_case",
+            "test_two.py::test_case",
+        ]
+    )
+    assert "test_three.py::test_case" not in result.stdout.str()
+    extended = pytester.runpytest(
+        "-q", "-n", workers, "--fail-on-skip=test_three.py"
+    )
+    extended.stdout.fnmatch_lines(
+        lines2=[
+            "*Unexpected skips*",
+            "test_one.py::test_case",
+            "test_three.py::test_case",
+            "test_two.py::test_case",
+        ]
+    )

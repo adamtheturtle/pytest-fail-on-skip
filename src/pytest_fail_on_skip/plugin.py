@@ -9,6 +9,11 @@ import pytest
 
 def pytest_addoption(parser: pytest.Parser, /) -> None:
     """Register a repeatable path relative to pytest's root."""
+    parser.addini(
+        name="fail_on_skip",
+        help="Root-relative paths where skips fail the session.",
+        type="linelist",
+    )
     parser.addoption(
         "--fail-on-skip",
         action="append",
@@ -39,13 +44,16 @@ def pytest_configure(config: pytest.Config, /) -> None:
     Raises:
         pytest.UsageError: A selected path is outside the root or missing.
     """
-    paths: object = config.getoption(name="fail_on_skip")
+    configured: object = config.getini(name="fail_on_skip")
+    options: object = config.getoption(name="fail_on_skip")
     if (
-        not _is_list(paths)
-        or not bool(paths)
-        or hasattr(config, "workerinput")
+        hasattr(config, "workerinput")
+        or not _is_list(configured)
+        or not _is_list(options)
+        or not (bool(configured) or bool(options))
     ):
         return
+    paths = [*configured, *options]
     roots: set[PurePosixPath] = set()
     for path in map(str, paths):
         relative = Path(path)
