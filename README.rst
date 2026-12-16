@@ -12,7 +12,7 @@ To allow skips in specific files or directories, add this to ``pyproject.toml``:
 
 Paths must exist under pytest's root directory.
 The summary lists each unexpected skip once, even with pytest-xdist.
-Unexpected skips change exit code 0 to 1 and preserve other exit codes.
+If a test skips unexpectedly, the plugin changes exit code 0 to 1 and preserves other exit codes.
 
 Comparison with pytest-error-for-skips
 --------------------------------------
