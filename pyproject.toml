@@ -7,7 +7,7 @@ requires = [
 
 [project]
 name = "pytest-fail-on-skip"
-description = "Fail pytest on unexpected skips in selected paths."
+description = "Fail pytest on unexpected skips."
 readme = { file = "README.rst", content-type = "text/x-rst" }
 keywords = [ "pytest", "skip", "testing" ]
 license = "MIT"
@@ -188,7 +188,6 @@ analysis.strict-generic-narrowing = true
 
 [tool.pytest]
 addopts = [ "-n", "auto" ]
-fail_on_skip = [ "." ]
 xfail_strict = true
 
 [tool.coverage]

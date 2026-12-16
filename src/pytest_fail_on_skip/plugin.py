@@ -1,4 +1,4 @@
-"""Fail pytest on unexpected skips in selected paths."""
+"""Fail pytest on unexpected skips."""
 
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -8,29 +8,22 @@ import pytest
 
 
 def pytest_addoption(parser: pytest.Parser, /) -> None:
-    """Register a repeatable path relative to pytest's root."""
+    """Register paths where skips are allowed."""
     parser.addini(
-        name="fail_on_skip",
-        help="Root-relative paths where skips fail the session.",
+        name="allow_skip",
+        help="Root-relative files and directories where skips are allowed.",
         type="linelist",
-    )
-    parser.addoption(
-        "--fail-on-skip",
-        action="append",
-        default=[],
-        metavar="PATH",
-        help="Fail on skips under PATH relative to rootdir. Repeatable.",
     )
 
 
 def _is_list(value: object, /) -> TypeGuard[list[object]]:
-    """Narrow the untyped result of pytest's option lookup.
+    """Narrow the untyped result of pytest's configuration lookup.
 
     Args:
-        value: The parsed command-line option.
+        value: The parsed configuration value.
 
     Returns:
-        Whether the option contains a list.
+        Whether the value is a list.
     """
     return isinstance(value, list)
 
@@ -42,23 +35,18 @@ def pytest_configure(config: pytest.Config, /) -> None:
         config: The active pytest configuration.
 
     Raises:
-        pytest.UsageError: A selected path is outside the root or missing.
+        pytest.UsageError: A configured path is outside the root or missing.
     """
-    configured: object = config.getini(name="fail_on_skip")
-    options: object = config.getoption(name="fail_on_skip")
+    configured: object = config.getini(name="allow_skip")
     if (
         # xdist's is_xdist_worker checks this attribute but requires a
         # request or session. This hook receives only Config.
         # https://github.com/pytest-dev/pytest-xdist/blob/eae98fc024afc71960898c68f69fd5f39d6662e1/src/xdist/plugin.py#L459-L466
-        hasattr(config, "workerinput")
-        or not _is_list(configured)
-        or not _is_list(options)
-        or not (bool(configured) or bool(options))
+        hasattr(config, "workerinput") or not _is_list(configured)
     ):
         return
-    paths = [*configured, *options]
-    roots: set[PurePosixPath] = set()
-    for path in map(str, paths):
+    allowed: set[PurePosixPath] = set()
+    for path in map(str, configured):
         relative = Path(path)
         if (
             not bool(path)
@@ -66,19 +54,19 @@ def pytest_configure(config: pytest.Config, /) -> None:
             or ".." in relative.parts
             or not (config.rootpath / relative).exists()
         ):
-            message = f"Invalid --fail-on-skip path under rootdir: {path!r}"
+            message = f"Invalid allow_skip path under rootdir: {path!r}"
             raise pytest.UsageError(message)
-        roots.add(PurePosixPath(relative.as_posix()))
+        allowed.add(PurePosixPath(relative.as_posix()))
     _ = config.pluginmanager.register(
-        plugin=_SkipCheck(roots=roots, skipped=set())
+        plugin=_SkipCheck(allowed=allowed, skipped=set())
     )
 
 
 @dataclass(eq=False, kw_only=True)
 class _SkipCheck:
-    """Track matching node IDs for a single pytest session."""
+    """Track unexpected node IDs for a single pytest session."""
 
-    roots: set[PurePosixPath]
+    allowed: set[PurePosixPath]
     skipped: set[str]
 
     def _record(
@@ -89,7 +77,9 @@ class _SkipCheck:
         # https://github.com/pytest-dev/pytest/blob/ae1d0ff57b8bd4252da9ade7353523ac0ac73281/src/_pytest/reports.py#L333-L335
         if report.skipped and not hasattr(report, "wasxfail"):
             path = PurePosixPath(report.nodeid.partition("::")[0])
-            if path in self.roots or not self.roots.isdisjoint(path.parents):
+            if path not in self.allowed and self.allowed.isdisjoint(
+                path.parents
+            ):
                 self.skipped.add(report.nodeid)
 
     def pytest_collectreport(self, report: pytest.CollectReport, /) -> None:
