@@ -4,7 +4,7 @@ pytest-fail-on-skip
 Fail a pytest run when a test skips in a file or directory you choose.
 For example, you might allow unit tests to skip when a tool is missing but require every integration test to run in CI.
 
-Install the plugin from a checkout with ``uv pip install .``.
+Install with ``uv pip install pytest-fail-on-skip``.
 Set the policy in ``pyproject.toml`` to apply it on every run::
 
     [tool.pytest]
@@ -31,6 +31,13 @@ The example uses pytest-xdist, which is optional.
 The plugin counts skips during collection, setup, execution and teardown while excluding expected failures.
 A matching skip changes a successful exit to status 1.
 Existing nonzero statuses, including collection errors and no tests collected, are preserved.
+
+Comparison with pytest-error-for-skips
+--------------------------------------
+
+`pytest-error-for-skips 2.0.2 <https://pypi.org/project/pytest-error-for-skips/2.0.2/>`_ turns runtime skips across the suite into individual test failures.
+It leaves collection skips unchanged.
+``pytest-fail-on-skip`` preserves skip counts and fails the session for selected paths, including collection skips.
 
 Development
 -----------
