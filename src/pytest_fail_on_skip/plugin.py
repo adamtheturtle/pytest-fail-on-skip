@@ -2,9 +2,43 @@
 
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import TypeGuard
+from typing import Protocol, TypeGuard, runtime_checkable
 
 import pytest
+
+
+@runtime_checkable
+class _XdistWorkerConfig(Protocol):
+    """Identify workers by the attribute checked by xdist."""
+
+    # https://github.com/pytest-dev/pytest-xdist/blob/eae98fc024afc71960898c68f69fd5f39d6662e1/src/xdist/plugin.py#L459-L466
+    @property
+    def workerinput(self) -> object:
+        """Input supplied by the xdist controller."""
+        ...
+
+
+@runtime_checkable
+class _XfailReport(Protocol):
+    """Identify expected failures by the presence of pytest's xfail reason."""
+
+    # https://github.com/pytest-dev/pytest/blob/ae1d0ff57b8bd4252da9ade7353523ac0ac73281/src/_pytest/reports.py#L333-L335
+    @property
+    def wasxfail(self) -> str:
+        """Reason the test was expected to fail."""
+        ...
+
+
+def _is_xdist_worker(config: object, /) -> bool:
+    """Check for worker input added dynamically by xdist.
+
+    Args:
+        config: The active pytest configuration.
+
+    Returns:
+        Whether this process is an xdist worker.
+    """
+    return isinstance(config, _XdistWorkerConfig)
 
 
 def pytest_addoption(parser: pytest.Parser, /) -> None:
@@ -47,7 +81,7 @@ def pytest_configure(config: pytest.Config, /) -> None:
     configured: object = config.getini(name="fail_on_skip")
     options: object = config.getoption(name="fail_on_skip")
     if (
-        hasattr(config, "workerinput")
+        _is_xdist_worker(config)
         or not _is_list(configured)
         or not _is_list(options)
         or not (bool(configured) or bool(options))
@@ -82,7 +116,7 @@ class _SkipCheck:
         self, *, report: pytest.TestReport | pytest.CollectReport
     ) -> None:
         """Match the path before the test name and parameter IDs."""
-        if report.skipped and not hasattr(report, "wasxfail"):
+        if report.skipped and not isinstance(report, _XfailReport):
             path = PurePosixPath(report.nodeid.partition("::")[0])
             if path in self.roots or not self.roots.isdisjoint(path.parents):
                 self.skipped.add(report.nodeid)
