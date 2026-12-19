@@ -137,7 +137,7 @@ hooks = [
     language = "python",
     pass_filenames = false,
     types_or = ["yaml"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 500,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -148,7 +148,7 @@ hooks = [
     entry = "uv run --group=dev pydocstringformatter",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 150,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -166,7 +166,7 @@ hooks = [
       "toml"
     ],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "check-manifest",
@@ -177,7 +177,7 @@ hooks = [
     entry = "uv run --group=dev -m check_manifest",
     language = "python",
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "pyright",
@@ -192,7 +192,7 @@ hooks = [
       "toml"
     ],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "pyright-verifytypes",
@@ -204,7 +204,7 @@ hooks = [
     language = "python",
     pass_filenames = false,
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "ty",
@@ -219,7 +219,7 @@ hooks = [
       "toml"
     ],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "pyrefly",
@@ -234,7 +234,7 @@ hooks = [
       "toml"
     ],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "pyrefly-coverage",
@@ -249,7 +249,7 @@ hooks = [
       "toml"
     ],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "vulture",
@@ -258,7 +258,7 @@ hooks = [
     language = "python",
     types_or = ["python"],
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 510,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -270,7 +270,7 @@ hooks = [
     language = "python",
     pass_filenames = false,
     types_or = ["toml"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 510,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -281,7 +281,7 @@ hooks = [
     entry = "uv run --group=dev -m deptry src/",
     language = "python",
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 510,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -295,7 +295,7 @@ hooks = [
     groups = ["pylint"],
     priority = 600,
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"]
+    additional_dependencies = ["uv==0.14.0"]
   },
   {
     id = "ruff-check-fix",
@@ -303,7 +303,7 @@ hooks = [
     entry = "uv run --group=dev -m ruff check --fix",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 160,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -314,7 +314,7 @@ hooks = [
     entry = "uv run --group=dev -m ruff format",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 180,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -325,7 +325,7 @@ hooks = [
     entry = "uv run --group=dev strict-kwargs check --fix",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"],
     require_serial = true
@@ -336,7 +336,7 @@ hooks = [
     entry = "uv run --group=dev no-defaults",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"],
     require_serial = true
@@ -348,7 +348,7 @@ hooks = [
     language = "python",
     pass_filenames = false,
     files = { glob = ["**/*.{rst,md}", ".vale.ini"] },
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
   },
@@ -362,7 +362,7 @@ hooks = [
       "markdown"
     ],
     require_serial = true,
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     groups = ["lint-pre-commit"]
   },
@@ -376,7 +376,7 @@ hooks = [
       "markdown"
     ],
     require_serial = true,
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
   },
@@ -386,7 +386,7 @@ hooks = [
     entry = "uv run --group=dev -m doc8",
     language = "python",
     types_or = ["rst"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 500,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -397,7 +397,7 @@ hooks = [
     entry = "uv run --group=dev -m interrogate",
     language = "python",
     types_or = ["python"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 510,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -409,7 +409,7 @@ hooks = [
     language = "python",
     types_or = ["toml"],
     files = { glob = "**/pyproject.toml" },
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 200,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -420,7 +420,7 @@ hooks = [
     entry = "uv run --group=dev yamlfix",
     language = "python",
     types_or = ["yaml"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 210,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -432,7 +432,7 @@ hooks = [
     language = "python",
     pass_filenames = false,
     types_or = ["yaml"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 500,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -443,7 +443,7 @@ hooks = [
     entry = "uv run --group=dev sphinx-lint --enable=all --disable=line-too-long",
     language = "python",
     types_or = ["rst"],
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     priority = 500,
     stages = ["pre-commit"],
     groups = ["fast", "lint-pre-commit"]
@@ -453,7 +453,7 @@ hooks = [
     name = "no-tuple-returns",
     entry = "uv run --group=dev no-tuple-returns",
     language = "python",
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     files = { glob = ["src/**", "tests/**"] },
     types_or = ["python", "pyi"],
     stages = ["pre-commit"],
@@ -466,7 +466,7 @@ hooks = [
     entry = "uv run --group=dev pydoclint src tests",
     language = "python",
     pass_filenames = false,
-    additional_dependencies = ["uv==0.13.0"],
+    additional_dependencies = ["uv==0.14.0"],
     stages = ["pre-commit"],
     files = { glob = ["src/**", "tests/**"] },
     groups = ["fast"],
